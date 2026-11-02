@@ -1,0 +1,4 @@
+/vendor/
+.DS.Store
+.env
+.database.php
