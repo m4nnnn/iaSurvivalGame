@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iaSurvivalGame</title>
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/minecraft-4');
+
+        :root {
+            --mc-gui-bg: #C6C6C6;
+            --mc-dark-border: #000000;
+            --mc-light-shadow: #FFFFFF;
+            --mc-dark-shadow: #555555;
+            --mc-slot-bg: #8B8B8B;
+            --mc-slot-shadow: #373737;
+            --mc-text-dark: #3F3F3F;
+            --mc-btn-bg: #8B8B8B;
+            --mc-btn-hover: #9E9E9E;
+            --mc-btn-text: #E0E0E0;
+            --mc-green: #55FF55;
+            --mc-red: #FF5555;
+            --mc-yellow: #FFAA00;
+            --mc-blue: #55FFFF;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            image-rendering: pixelated;
+        }
+
+        body {
+            font-family: 'Minecraft', monospace, sans-serif;
+            background-color: #141414;
+            background-image: 
+                radial-gradient(rgba(0, 0, 0, 0.75) 15%, transparent 16%),
+                radial-gradient(rgba(0, 0, 0, 0.75) 15%, transparent 16%);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+            color: #FFFFFF;
+            margin: 0;
+            padding: 30px 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .mc-container {
+            width: 100%;
+            max-width: 720px;
+            background-color: var(--mc-gui-bg);
+            border: 4px solid var(--mc-dark-border);
+            box-shadow: 
+                inset 4px 4px 0px var(--mc-light-shadow),
+                inset -4px -4px 0px var(--mc-dark-shadow),
+                0 12px 30px rgba(0, 0, 0, 0.8);
+            padding: 24px;
+            color: var(--mc-text-dark);
+        }
+
+        h1 {
+            margin: 0 0 16px 0;
+            font-size: 1.4rem;
+            text-align: center;
+            text-shadow: 2px 2px var(--mc-light-shadow);
+            letter-spacing: 1px;
+        }
+
+        .mc-resources-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .mc-slot {
+            background-color: var(--mc-slot-bg);
+            border: 3px solid var(--mc-dark-border);
+            box-shadow: 
+                inset 3px 3px 0px var(--mc-slot-shadow),
+                inset -3px -3px 0px var(--mc-light-shadow);
+            padding: 10px 4px;
+            text-align: center;
+        }
+
+        .mc-slot-title {
+            font-size: 0.65rem;
+            color: #DCDCDC;
+            text-shadow: 1px 1px #222222;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .mc-slot-val {
+            font-size: 1.25rem;
+            color: #FFFFFF;
+            text-shadow: 2px 2px #000000;
+        }
+
+        .actions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .mc-btn {
+            background-color: var(--mc-btn-bg);
+            color: var(--mc-btn-text);
+            font-family: 'Minecraft', monospace;
+            font-size: 0.85rem;
+            padding: 14px 16px;
+            border: 3px solid var(--mc-dark-border);
+            box-shadow: 
+                inset 3px 3px 0px #DBDBDB,
+                inset -3px -3px 0px var(--mc-dark-shadow);
+            cursor: pointer;
+            text-shadow: 2px 2px #222222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: none;
+        }
+
+        .mc-btn:hover {
+            background-color: var(--mc-btn-hover);
+            color: #FFFFAA;
+            box-shadow: 
+                inset 3px 3px 0px var(--mc-light-shadow),
+                inset -3px -3px 0px #444444;
+        }
+
+        .mc-btn:active {
+            box-shadow: 
+                inset 3px 3px 0px var(--mc-slot-shadow),
+                inset -3px -3px 0px var(--mc-light-shadow);
+        }
+
+        .mc-btn-primary {
+            display: block;
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+            font-size: 1rem;
+            padding: 16px;
+        }
+
+        .btn-cost {
+            font-size: 0.75rem;
+            color: #B0B0B0;
+        }
+
+        .mc-chat-box {
+            background-color: rgba(0, 0, 0, 0.75);
+            border: 3px solid var(--mc-dark-border);
+            padding: 12px;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: #FFFFFF;
+            text-shadow: 1px 1px #000000;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .mc-chat-prefix {
+            color: var(--mc-green);
+        }
+
+        .danger-val { color: var(--mc-red) !important; }
+        .warning-val { color: var(--mc-yellow) !important; }
+
+        @media (max-width: 600px) {
+            .mc-resources-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .mc-btn {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mc-container">
+    {# CAS 1 : Aucune partie commencée #}
+    {% if not game %}
+        <h1>IASURVIVALGAME // TITRE</h1>
+        <p style="text-shadow: 1px 1px var(--mc-light-shadow); line-height: 1.6; margin-bottom: 20px;">
+            L'intelligence artificielle a pris le contrôle du monde. 
+            Vous devez tenir bon pendant 30 jours jusqu'à l'arrivée des secours.
+        </p>
+        <form method="POST">
+            <input type="hidden" name="action" value="start_game">
+            <button type="submit" class="mc-btn mc-btn-primary">
+                COMMENCER LA PARTIE
+            </button>
+        </form>
+
+    {# CAS 2 : Victoire #}
+    {% elseif game.status == 'victory' %}
+        <h1 style="color: #2e7d32; text-shadow: 2px 2px #a5d6a7;">VICTOIRE ATTEINTE !</h1>
+        <p style="text-shadow: 1px 1px var(--mc-light-shadow); line-height: 1.6; margin-bottom: 20px;">
+            30 jours survécus face aux patrouilles de machines ! Un convoi d'évacuation vous sécurise.
+        </p>
+        <form method="POST">
+            <input type="hidden" name="action" value="start_game">
+            <button type="submit" class="mc-btn mc-btn-primary">
+                RECOMMENCER UNE PARTIE
+            </button>
+        </form>
+
+    {# CAS 3 : Défaite #}
+    {% elseif game.status == 'defeat' %}
+        <h1 style="color: #c62828; text-shadow: 2px 2px #ef9a9a;">VOUS AVEZ PÉRI</h1>
+        <p style="text-shadow: 1px 1px var(--mc-light-shadow); line-height: 1.6; margin-bottom: 20px;">
+            Votre santé est tombée à 0 au <strong>Jour {{ game.current_day }}</strong>. L'abri a été détruit.
+        </p>
+        <form method="POST">
+            <input type="hidden" name="action" value="start_game">
+            <button type="submit" class="mc-btn mc-btn-primary">
+                RÉAPPARAÎTRE (RECOMMENCER)
+            </button>
+        </form>
+
+    {# CAS 4 : Partie en cours #}
+    {% else %}
+        <h1>IASURVIVALGAME // JOUR {{ "%02d"|format(game.current_day) }} / 30</h1>
+
+
+        <div class="mc-resources-grid">
+            <div class="mc-slot">
+                <div class="mc-slot-title">Santé</div>
+                <div class="mc-slot-val {{ game.health <= 30 ? 'danger-val' : '' }}">{{ game.health }}%</div>
+            </div>
+            <div class="mc-slot">
+                <div class="mc-slot-title">Énergie</div>
+                <div class="mc-slot-val {{ game.energy <= 20 ? 'danger-val' : '' }}">{{ game.energy }}%</div>
+            </div>
+            <div class="mc-slot">
+                <div class="mc-slot-title">Nourriture</div>
+                <div class="mc-slot-val warning-val">{{ game.food }}</div>
+            </div>
+            <div class="mc-slot">
+                <div class="mc-slot-title">Matériaux</div>
+                <div class="mc-slot-val">{{ game.materials }}</div>
+            </div>
+            <div class="mc-slot">
+                <div class="mc-slot-title">Abri</div>
+                <div class="mc-slot-val {{ game.shelter <= 25 ? 'danger-val' : '' }}">{{ game.shelter }}%</div>
+            </div>
+        </div>
+
+        <form method="POST" class="actions-list">
+            <button type="submit" name="action" value="search_food" class="mc-btn">
+                <span>[1] CHERCHER DE LA NOURRITURE</span>
+                <span class="btn-cost">-20 ÉNERGIE</span>
+            </button>
+            <button type="submit" name="action" value="gather_materials" class="mc-btn">
+                <span>[2] RÉCUPÉRER DES MATÉRIAUX</span>
+                <span class="btn-cost">-20 ÉNERGIE</span>
+            </button>
+            <button type="submit" name="action" value="repair_shelter" class="mc-btn">
+                <span>[3] RÉPARER L'ABRI</span>
+                <span class="btn-cost">-15 ÉNERGIE | -2 MATÉRIAUX</span>
+            </button>
+            <button type="submit" name="action" value="rest" class="mc-btn">
+                <span>[4] DORMIR (PASSER LA NUIT)</span>
+                <span class="btn-cost" style="color: var(--mc-green);">JOUR +1 | ÉNERGIE 100%</span>
+            </button>
+        </form>
+
+        <div class="mc-chat-box">
+            {% for log in logs %}
+                <div>
+                    <span class="mc-chat-prefix">&lt;Jour {{ log.day_number }}&gt;</span> {{ log.message }}
+                </div>
+            {% else %}
+                <div><span class="mc-chat-prefix">&lt;Système&gt;</span> La partie commence. L'IA rôde autour du refuge.</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
